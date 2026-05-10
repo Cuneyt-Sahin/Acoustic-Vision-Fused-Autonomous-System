@@ -1,98 +1,112 @@
-# 🌿 Akustik Spektroskopi ve Multimodal Görüntü İşleme ile Otonom Noktasal Müdahale Sistemi
+# 🌿 Autonomous Targeted Intervention System with Acoustic Spectroscopy and Multimodal Image Processing
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv)
 ![Librosa](https://img.shields.io/badge/Librosa-000000?style=for-the-badge)
 
-> ### 🔴 Canlı Sistem
-> Ses ve görüntü girdilerini eş zamanlı analiz ederek noktasal müdahale kararını simüle eder.
+> ### 🔴 Live System
+>
+> Simulates a targeted intervention decision by analyzing audio and image inputs together in real time.
 
 ---
 
-### ⚠️ Girdi Notu
-Bu proje yerel ortamda ses ve görüntü dosyalarıyla çalışır. `audio_engine.py` WAV ses dosyası, `vision_engine.py` ise görsel veya video dosyası kullanır.
+### ⚠️ Input Note
 
-*(Ses analizi için `librosa`, görüntü analizi için `opencv-python` kullanılır.)*
+This project runs locally with audio and image files. `audio_engine.py` uses WAV audio files, while `vision_engine.py` uses image or video files.
 
----
-
-**Bu proje**, akustik spektroskopi ve multimodal görüntü işleme yöntemlerini bir araya getirerek bitki üzerindeki olası böcek aktivitesi ve stres belirtilerini birlikte değerlendirir. Sistem, ses tarafından elde edilen STFT tabanlı akustik güven skoru ile görüntüden çıkarılan stres indeksini birleştirir. Karar mekanizması bu iki çıktıyı eşleyerek müdahale gerekip gerekmediğine karar verir. Tüm akış, Streamlit tabanlı arayüz üzerinden gerçek zamanlı olarak yönetilir.
-
-## 📸 Arayüz Özeti
-
-Proje, yüklenen ses spektrogramını, bitki görüntüsünü ve karar akışını aynı panelde gösterir.
+*(Audio analysis uses `librosa`; image analysis uses `opencv-python`.)*
 
 ---
 
-## 🚀 Temel Özellikler
+**This project** combines acoustic spectroscopy and multimodal image processing to evaluate possible insect activity and plant stress together. The system merges the STFT-based acoustic confidence score from audio with the stress index derived from the image. The decision mechanism matches these two outputs to determine whether intervention is required. The full workflow is managed in real time through a Streamlit-based interface.
 
-* **🎧 Akustik analiz:** `librosa` ile STFT ve spektrogram üretimi.
-* **🖼️ Görüntü analizi:** OpenCV ile HSV tabanlı yeşil/sarı piksel ayrımı.
-* **🧠 Karar mantığı:** Ses ve görüntü çıktılarının birlikte değerlendirilmesi.
-* **📊 Gerçek zamanlı panel:** Streamlit arayüzü üzerinden yükleme, analiz ve sonuç gösterimi.
-* **🎨 Modern görünüm:** Koyu temalı, panelli ve görselleştirme odaklı kullanıcı arayüzü.
+## 📸 Interface Summary
 
----
+The application displays the uploaded audio spectrogram, plant image analysis, and decision flow in a single panel.
 
-## 🛠️ Teknoloji Yığını
-
-* **Çekirdek:** Python 3.10+
-* **Arayüz:** Streamlit
-* **Ses İşleme:** Librosa, Matplotlib, NumPy
-* **Görüntü İşleme:** OpenCV, NumPy
-* **Veri Yapıları:** Pandas
+5. ![Interface Screenshot 5](images/5.jpeg)
+6. ![Interface Screenshot 6](images/6.jpeg)
+7. ![Interface Screenshot 7](images/7.jpeg)
+8. ![Interface Screenshot 8](images/8.jpeg)
 
 ---
 
-## 📂 Proje Yapısı
+## 🚀 Key Features
+
+* **🎧 Acoustic analysis:** STFT and spectrogram generation with `librosa`.
+* **🖼️ Image analysis:** HSV-based green/yellow pixel separation with OpenCV.
+* **🧠 Decision logic:** Joint evaluation of audio and vision outputs.
+* **📊 Real-time dashboard:** Upload, analysis, and result display through Streamlit.
+* **🎨 Modern UI:** Dark-themed, panel-based, visualization-focused interface.
+
+---
+
+## 🛠️ Tech Stack
+
+* **Core:** Python 3.10+
+* **UI:** Streamlit
+* **Audio Processing:** Librosa, Matplotlib, NumPy
+* **Image Processing:** OpenCV, NumPy
+* **Data Handling:** Pandas
+
+---
+
+## 📂 Project Structure
 
 ```bash
-project_files/
-├── audio_engine.py        # Ses sinyali analizi ve spektrogram üretimi
-├── vision_engine.py       # Bitki görüntüsü analizi ve stres indeksi
-├── decision_logic.py      # Akustik ve görsel sonuçları birleştiren karar mekanizması
-├── main_ui.py             # Streamlit tabanlı ana arayüz
-├── generate_pdf_report.py # PDF teknik doküman üretici
-├── requirements.txt       # Gerekli paketler
-└── README.md              # Proje dokümantasyonu
+project_root/
+├── audio_engine.py        # Audio signal analysis and spectrogram generation
+├── vision_engine.py       # Plant image analysis and stress index extraction
+├── decision_logic.py      # Decision engine combining acoustic and visual outputs
+├── main_ui.py             # Main Streamlit interface
+├── translations.py        # UI language strings for Turkish and English
+├── requirements.txt       # Required packages
+└── README.md              # Project documentation
 ```
 
-## ⚡ Kurulum
+## ⚡ Setup
 
-### 1) Ortamı hazırlayın
+### 1) Activate your environment
+
 ```bash
-conda activate /Users/x/Documents/project_files/.conda
+conda activate base
 ```
 
-### 2) Bağımlılıkları kurun
+### 2) Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-## ▶️ Çalıştırma
+## ▶️ Run the App
 
 ```bash
 streamlit run main_ui.py
 ```
 
-Arayüzde:
+In the interface:
 
-1. WAV ses dosyası yükleyin.
-2. Bitki görseli veya video yükleyin.
-3. `Testi Başlat` butonuna basın.
+1. Upload a WAV audio file.
+2. Upload a plant image or video.
+3. Click the `Start Test` button.
 
-## 💡 Nasıl Çalışır?
+## 💡 How It Works
 
-- **Ses girişi:** `audio_engine.py`, WAV dosyasını yükler ve STFT üzerinden frekans-zaman analizi yapar.
-- **Görüntü girişi:** `vision_engine.py`, bitki görüntüsünde yeşil ve sarı bölgeleri ayırarak stres indeksini hesaplar.
-- **Karar aşaması:** `decision_logic.py`, akustik tespit ile görsel stres sonucunu birleştirir.
-- **Arayüz:** `main_ui.py`, tüm süreci kullanıcıya görsel olarak sunar.
+* **Audio input:** `audio_engine.py` loads the WAV file and performs frequency-time analysis using STFT.
+* **Image input:** `vision_engine.py` separates green and yellow regions in the plant image to estimate stress.
+* **Decision stage:** `decision_logic.py` combines the acoustic detection with the visual stress result.
+* **Interface:** `main_ui.py` presents the full workflow to the user.
 
-## 📊 Hesaplama Özeti
+## 📊 Computation Summary
 
-Ses tarafında spektrogram elde edilir ve frekans bandı enerjisi incelenir. Görüntü tarafında sarı piksel oranı stres göstergesi olarak yorumlanır. İki modülün birleşik çıktısı, noktasal müdahale kararını oluşturur.
+The audio side produces a spectrogram and evaluates band energy. The image side interprets the yellow pixel ratio as a stress indicator. The combined output of both modules creates the targeted intervention decision.
 
-## 👨‍💻 Geliştirici Notu
 
-Bu README, SecureGuard düzenini örnek alan bir şablon mantığıyla hazırlanmıştır; ancak içerik tamamen bu projeye uyarlanmıştır.
+## 👨‍💻 Author
+
+Cüneyt Şahin
+
+[LinkedIn Profile](https://www.linkedin.com/in/cuneyt-sahin)
+
+[GitHub Profile](https://github.com/Cuneyt-Sahin)

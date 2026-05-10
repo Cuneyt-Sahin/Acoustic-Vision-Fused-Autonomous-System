@@ -14,6 +14,7 @@ import streamlit as st
 
 from audio_engine import build_audio_timeline, create_spectrogram_figure, load_audio
 from decision_logic import decide_pump_action
+from translations import Language, get_text
 from vision_engine import analyze_plant_stress, extract_first_frame_from_video
 
 
@@ -38,7 +39,11 @@ def _load_image_from_upload(uploaded_file) -> np.ndarray:
 def main() -> None:
     """Ana Streamlit uygulaması."""
 
-    st.set_page_config(page_title="Akustik Spektroskopi - Otonom Noktasal Müdahale", page_icon="🌿", layout="wide")
+    st.set_page_config(page_title="Acoustic Spectroscopy - Autonomous Intervention", page_icon="🌿", layout="wide")
+
+    # Initialize language in session state
+    if "language" not in st.session_state:
+        st.session_state["language"] = "Turkish"
 
     st.markdown(
         """
@@ -176,41 +181,54 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    st.title("🌱 Akustik Spektroskopi ve Multimodal Görüntü İşleme ile Otonom Noktasal Müdahale Sistem")
-    st.caption(
-        "TÜBİTAK 2242 prototipi • Edge AI simülasyonu: böcek aktivitesi + bitki stresi ile sürdürülebilir tarım"
-    )
+    # Language selection
+    with st.sidebar:
+        st.markdown("---")
+        language_option = st.selectbox(
+            "🌐 Language / Dil",
+            options=["Turkish", "English"],
+            index=0 if st.session_state["language"] == "Turkish" else 1,
+            key="lang_selector",
+        )
+        if language_option != st.session_state["language"]:
+            st.session_state["language"] = language_option
+            st.rerun()
+
+    lang: Language = st.session_state["language"]  # type: ignore
+
+    st.title(get_text(lang, "main_title"))
+    st.caption(get_text(lang, "main_subtitle"))
 
     with st.sidebar:
-        st.header("⚙️ Dinamik Eşik Ayarları")
+        st.header(get_text(lang, "sidebar_settings"))
         acoustic_threshold = st.slider(
-            "Akustik Güven Eşiği (%)",
+            get_text(lang, "acoustic_threshold"),
             min_value=50,
             max_value=99,
             value=92,
             step=1,
-            help="Böcek sesinin karar için yeterli sayılacağı minimum güven yüzdesi.",
+            help=get_text(lang, "acoustic_threshold_help"),
         )
         stress_threshold = st.slider(
-            "Stres İndeksi Eşiği (%)",
+            get_text(lang, "stress_threshold"),
             min_value=5,
             max_value=60,
             value=20,
             step=1,
-            help="Bitkinin stresli kabul edilmesi için gereken minimum sararma oranı.",
+            help=get_text(lang, "stress_threshold_help"),
         )
         base_dose_ml = st.slider(
-            "Referans Tam Alan Dozajı (ml)",
+            get_text(lang, "base_dose"),
             min_value=10,
             max_value=250,
             value=100,
             step=5,
-            help="Tüm alana püskürtme yapılmış olsaydı varsayılan dozaj.",
+            help=get_text(lang, "base_dose_help"),
         )
         enable_audio_sync = st.checkbox(
-            "Deneysel Ses Senkronu (st.audio)",
+            get_text(lang, "audio_sync"),
             value=False,
-            help="Açık olduğunda ses dosyasını simülasyon anına göre yeniden başlatmayı dener.",
+            help=get_text(lang, "audio_sync_help"),
         )
 
     if "pump_logs" not in st.session_state:
@@ -220,29 +238,29 @@ def main() -> None:
 
     with left_col:
         audio_file = st.file_uploader(
-            "WAV ses kaydı yükleyin",
+            get_text(lang, "upload_audio"),
             type=["wav"],
-            help="Böcek ısırma sesi simülasyonu için ham ses dosyası.",
+            help=get_text(lang, "upload_audio_help"),
         )
 
     with right_col:
         image_or_video_file = st.file_uploader(
-            "Bitki görseli veya videosu yükleyin",
+            get_text(lang, "upload_image_video"),
             type=["jpg", "jpeg", "png", "mp4", "mov", "m4v"],
-            help="Görselde HSV tabanlı stres analizi yapılır.",
+            help=get_text(lang, "upload_image_video_help"),
         )
 
-    start_button = st.button("Testi Başlat", type="primary", use_container_width=True)
+    start_button = st.button(get_text(lang, "start_test"), type="primary", use_container_width=True)
 
     if not start_button:
-        st.info("Dosyaları yükleyip **Testi Başlat** butonuna basın.")
+        st.info(get_text(lang, "info_start"))
         return
 
     if audio_file is None or image_or_video_file is None:
-        st.warning("Lütfen hem ses hem görsel/video dosyası yükleyin.")
+        st.warning(get_text(lang, "warning_files"))
         return
 
-    with st.spinner("Gerçek zamanlı simülasyon hazırlanıyor..."):
+    with st.spinner(get_text(lang, "preparing")):
         audio_path = _save_uploaded_file(audio_file, suffix=".wav")
         signal, sample_rate = load_audio(audio_path)
         timeline_result = build_audio_timeline(
@@ -270,22 +288,22 @@ def main() -> None:
     savings_percent = float(np.clip(vision_metrics.green_ratio_percent, 0.0, 100.0))
     sprayed_dose_ml = float(base_dose_ml * (vision_metrics.stress_index_percent / 100.0))
 
-    st.subheader("📈 Spektrogram")
+    st.subheader(get_text(lang, "spectrogram"))
     st.pyplot(spectrogram_fig, clear_figure=False)
 
     vis_col1, vis_col2 = st.columns(2)
     with vis_col1:
-        st.subheader("🖼️ Analiz Edilmiş Bitki Görüntüsü")
+        st.subheader(get_text(lang, "analyzed_image"))
         st.image(
             cv2.cvtColor(vision_output["overlay_image"], cv2.COLOR_BGR2RGB),
             channels="RGB",
             use_container_width=True,
         )
     with vis_col2:
-        st.subheader("🎯 Bitki Maskesi")
+        st.subheader(get_text(lang, "plant_mask"))
         st.image(vision_output["plant_mask"], clamp=True, use_container_width=True)
 
-    st.subheader("⏱️ Gerçek Zamanlı Simülasyon Akışı")
+    st.subheader(get_text(lang, "simulation_flow"))
     progress_placeholder = st.empty()
     status_placeholder = st.empty()
     metrics_placeholder = st.empty()
@@ -310,22 +328,25 @@ def main() -> None:
 
         if decision.should_activate_pump and not previous_alarm_state:
             status_placeholder.error(
-                f"🚨 KRİTİK: Böcek Tespit Edildi (t={chunk.second_index}. sn) — {decision.message}"
+                get_text(lang, "critical_alert").format(
+                    second=chunk.second_index,
+                    message=decision.message,
+                )
             )
             st.session_state["pump_logs"].append(
                 {
-                    "Tarih/Saat": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "Tespit Edilen Böcek İhtimali": f"%{chunk.confidence:.1f}",
-                    "Püskürtülen Dozaj": f"{sprayed_dose_ml:.1f} ml",
+                    get_text(lang, "log_date_time"): datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    get_text(lang, "log_confidence"): f"%{chunk.confidence:.1f}",
+                    get_text(lang, "log_dose"): f"{sprayed_dose_ml:.1f} ml",
                 }
             )
         elif decision.should_activate_pump:
             status_placeholder.warning(
-                f"⚠️ Böcek aktivitesi sürüyor (t={chunk.second_index}. sn) — Pompa aktif kalıyor."
+                get_text(lang, "warning_active").format(second=chunk.second_index)
             )
         else:
             status_placeholder.success(
-                f"✅ Sistem Beklemede: Dinleme Yapılıyor... (t={chunk.second_index}. sn)"
+                get_text(lang, "success_standby").format(second=chunk.second_index)
             )
 
         previous_alarm_state = decision.should_activate_pump
@@ -333,36 +354,42 @@ def main() -> None:
         progress_ratio = (chunk.second_index + 1) / max(1, timeline_result.total_seconds)
         progress_placeholder.progress(
             float(np.clip(progress_ratio, 0.0, 1.0)),
-            text=f"İşlenen süre: {chunk.second_index + 1}/{timeline_result.total_seconds} sn",
+            text=get_text(lang, "processing_time").format(
+                current=chunk.second_index + 1,
+                total=timeline_result.total_seconds,
+            ),
         )
 
         with metrics_placeholder.container():
-            st.subheader("🧠 Anlık Sağlık ve Müdahale Durumu")
+            st.subheader(get_text(lang, "health_status"))
             metric_col1, metric_col2, metric_col3, metric_col4, metric_col5 = st.columns(5)
-            metric_col1.metric("Ses Güveni", f"{chunk.confidence:.1f}%")
-            metric_col2.metric("Böcek Durumu", "Tespit" if chunk.detected else "Yok")
-            metric_col3.metric("Stres İndeksi", f"{vision_metrics.stress_index_percent:.1f}%")
-            metric_col4.metric("Bitki Sağlığı", f"{vision_metrics.green_ratio_percent:.1f}%")
-            metric_col5.metric("İlaç Tasarruf Oranı", f"{savings_percent:.1f}%")
+            metric_col1.metric(get_text(lang, "audio_confidence"), f"{chunk.confidence:.1f}%")
+            metric_col2.metric(
+                get_text(lang, "insect_status"),
+                get_text(lang, "insect_detected") if chunk.detected else get_text(lang, "insect_none"),
+            )
+            metric_col3.metric(get_text(lang, "stress_index"), f"{vision_metrics.stress_index_percent:.1f}%")
+            metric_col4.metric(get_text(lang, "plant_health"), f"{vision_metrics.green_ratio_percent:.1f}%")
+            metric_col5.metric(get_text(lang, "pesticide_savings"), f"{savings_percent:.1f}%")
             st.caption(
-                f"Hedefli müdahale senaryosunda saha geneline kıyasla tahmini ilaç tasarrufu: %{savings_percent:.1f}"
+                get_text(lang, "savings_caption").format(savings=savings_percent)
             )
 
         confidence_df = pd.DataFrame(
             {
-                "Saniye": second_history,
-                "Ses Güveni (%)": confidence_history,
+                "Saniye" if lang == "Turkish" else "Second": second_history,
+                "Ses Güveni (%)" if lang == "Turkish" else "Audio Confidence (%)": confidence_history,
             }
-        ).set_index("Saniye")
+        ).set_index("Saniye" if lang == "Turkish" else "Second")
         chart_placeholder.line_chart(confidence_df, height=220)
 
         with log_placeholder.container():
-            st.subheader("🗂️ Sistem İşlem Logları")
+            st.subheader(get_text(lang, "system_logs"))
             if st.session_state["pump_logs"]:
                 log_df = pd.DataFrame(st.session_state["pump_logs"])
                 st.dataframe(log_df, use_container_width=True, hide_index=True)
             else:
-                st.write("Henüz pompa aktivasyonu gerçekleşmedi.")
+                st.write(get_text(lang, "no_activations"))
 
         if enable_audio_sync and chunk.second_index % 4 == 0:
             audio_placeholder.audio(
@@ -374,7 +401,7 @@ def main() -> None:
 
         time.sleep(1.0)
 
-    st.success("✅ Gerçek zamanlı simülasyon tamamlandı.")
+    st.success(get_text(lang, "simulation_complete"))
 
 
 if __name__ == "__main__":
